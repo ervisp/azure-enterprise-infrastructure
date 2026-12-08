@@ -1,22 +1,22 @@
-resource "azurerm_virtual_network" "this" { 
+resource "azurerm_virtual_network" "this" {
   name                = var.vnet_name
   address_space       = var.address_space
   location            = var.location
   resource_group_name = var.resource_group_name
-  
+
 }
 
 resource "azurerm_subnet" "this" {
-  for_each = var.subnets  #tf will create a subnet for each element of the map
-  name                 = each.key #Recover the name of the subnet from the key of the map
+  for_each             = var.subnets #tf will create a subnet for each element of the map
+  name                 = each.key    #Recover the name of the subnet from the key of the map
   resource_group_name  = var.resource_group_name
   virtual_network_name = azurerm_virtual_network.this.name
-  
-  address_prefixes     = each.value.address_prefixes
+
+  address_prefixes = each.value.address_prefixes
 }
 
 resource "azurerm_network_security_group" "this" {
-  for_each = {                                      #Create a NSG only for the subnets that have create_nsg set to true
+  for_each = { #Create a NSG only for the subnets that have create_nsg set to true
     for name, subnet in var.subnets :
     name => subnet if subnet.create_nsg
   }
@@ -25,7 +25,7 @@ resource "azurerm_network_security_group" "this" {
   location            = var.location
   resource_group_name = var.resource_group_name
 
-  dynamic "security_rule" {   # Create a dynamic block for each security rule defined in the nsg_rules list of the subnet
+  dynamic "security_rule" { # Create a dynamic block for each security rule defined in the nsg_rules list of the subnet
     for_each = each.value.nsg_rules
 
     content {
@@ -42,7 +42,7 @@ resource "azurerm_network_security_group" "this" {
   }
 }
 
-resource "azurerm_subnet_network_security_group_association" "this" {  #Associate every subnet with its corresponding NSG if create_nsg is set to true
+resource "azurerm_subnet_network_security_group_association" "this" { #Associate every subnet with its corresponding NSG if create_nsg is set to true
   for_each = {
     for name, subnet in var.subnets :
     name => subnet if subnet.create_nsg

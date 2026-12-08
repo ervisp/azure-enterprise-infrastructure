@@ -49,8 +49,3 @@ variable "network_location" {
   description = "Azure region for the virtual network"
   type        = string
 }
-
-variable "prod_vnet_id" {
-  description = "Resource ID of the production virtual network"
-  type        = string
-}
