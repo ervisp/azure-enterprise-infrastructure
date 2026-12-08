@@ -49,3 +49,8 @@ variable "network_location" {
   description = "Azure region for the virtual network"
   type        = string
 }
+
+variable "storage_account_name" {
+  description = "Development Storage Account name"
+  type        = string
+}
