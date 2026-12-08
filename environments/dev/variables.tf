@@ -54,3 +54,13 @@ variable "storage_account_name" {
   description = "Development Storage Account name"
   type        = string
 }
+
+variable "tenant_id" {
+  description = "Microsoft Entra tenant ID"
+  type        = string
+}
+
+variable "key_vault_name" {
+  description = "Development Key Vault name"
+  type        = string
+}

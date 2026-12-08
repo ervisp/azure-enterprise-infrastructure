@@ -96,3 +96,42 @@ module "private_endpoint_storage" {
     managed_by  = "terraform"
   }
 }
+
+module "key_vault" {
+  source = "../../modules/key-vault"
+
+  key_vault_name      = var.key_vault_name
+  resource_group_name = module.resource_group.resource_group_name
+  location            = var.network_location
+  tenant_id           = var.tenant_id
+
+  public_network_access_enabled = false
+
+  tags = {
+    environment = "dev"
+    project     = "azure-enterprise"
+    managed_by  = "terraform"
+  }
+}
+
+module "managed_identity" {
+  source = "../../modules/managed-identity"
+
+  identity_name       = "id-app-dev"
+  resource_group_name = module.resource_group.resource_group_name
+  location            = var.network_location
+
+  tags = {
+    environment = "dev"
+    project     = "azure-enterprise"
+    managed_by  = "terraform"
+  }
+}
+
+module "key_vault_secrets_rbac" {
+  source = "../../modules/rbac"
+
+  scope                = module.key_vault.key_vault_id
+  principal_id         = module.managed_identity.principal_id
+  role_definition_name = "Key Vault Secrets User"
+}
